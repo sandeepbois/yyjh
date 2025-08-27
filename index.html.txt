@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DU Book Nook - Buy & Sell Old Books and Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .hero-bg {
+            background-color: #f8fafc;
+        }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+        .modal.active {
+            display: block;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .modal-backdrop.active {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-30">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-8 h-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <h1 class="text-2xl font-bold text-gray-900">DU Book Nook</h1>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="#" class="text-gray-600 hover:text-blue-600 transition">Home</a>
+                    <a href="#browse" class="text-gray-600 hover:text-blue-600 transition">Browse</a>
+                    <a href="#how-it-works" class="text-gray-600 hover:text-blue-600 transition">How It Works</a>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="sellButton" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition shadow-sm">
+                        <span class="sm:hidden"><i data-lucide="plus-circle" class="w-5 h-5"></i></span>
+                        <span class="hidden sm:inline">Sell Items</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <!-- Hero Section -->
+        <section class="text-center hero-bg rounded-xl p-8 md:p-16 mb-12">
+            <h2 class="text-3xl md:text-5xl font-bold text-gray-900 mb-4">Your Campus Marketplace</h2>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-8">Find affordable textbooks, notes, and readings from seniors at Delhi University. Or, declutter and earn by selling your old materials.</p>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                <a href="#browse" class="w-full sm:w-auto bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition shadow-lg">Find Your Course Materials</a>
+                <button id="sellButtonHero" class="w-full sm:w-auto bg-white text-blue-600 border border-blue-200 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition">Sell Your Old Stuff</button>
+            </div>
+        </section>
+
+        <!-- Search and Filter Section -->
+        <section id="browse" class="mb-12">
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Search for books, notes, or course name..." class="w-full p-4 pl-12 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                <div class="absolute top-1/2 left-4 -translate-y-1/2 text-gray-400">
+                    <i data-lucide="search" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Listings Section -->
+        <section>
+            <h3 class="text-2xl font-bold mb-6">Recent Listings</h3>
+            <div id="listingsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Listing cards will be dynamically inserted here -->
+            </div>
+            <p id="noResults" class="text-center text-gray-500 py-12 text-lg hidden">No listings found matching your search. Try another keyword!</p>
+        </section>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="mt-16 py-12 bg-white rounded-xl">
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-bold">How It Works</h3>
+                <p class="text-gray-600 mt-2">A simple, student-friendly process.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center px-4">
+                <div class="flex flex-col items-center">
+                    <div class="bg-blue-100 text-blue-600 rounded-full p-4 mb-4">
+                        <i data-lucide="upload-cloud" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-2">1. Post Your Ad</h4>
+                    <p class="text-gray-600">Click 'Sell Items', fill in the details of your book or notes, and upload a photo. It's free and takes less than a minute.</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="bg-blue-100 text-blue-600 rounded-full p-4 mb-4">
+                        <i data-lucide="users" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-2">2. Connect with Buyers</h4>
+                    <p class="text-gray-600">Interested students will contact you directly through the details you provide. No middlemen involved.</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="bg-blue-100 text-blue-600 rounded-full p-4 mb-4">
+                        <i data-lucide="handshake" class="w-10 h-10"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold mb-2">3. Meet & Exchange</h4>
+                    <p class="text-gray-600">Arrange a meeting on campus or a convenient location to exchange the item for cash. Simple and secure.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-gray-600">
+            <p>&copy; 2024 DU Book Nook. A project for students, by students.</p>
+        </div>
+    </footer>
+
+    <!-- Sell Item Modal -->
+    <div id="modalBackdrop" class="modal-backdrop"></div>
+    <div id="sellModal" class="modal w-11/12 max-w-lg bg-white rounded-xl shadow-2xl p-6 md:p-8">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Sell Your Item</h2>
+            <button id="closeModal" class="text-gray-500 hover:text-gray-800">
+                <i data-lucide="x" class="w-8 h-8"></i>
+            </button>
+        </div>
+        <form id="sellForm">
+            <div class="space-y-4">
+                <div>
+                    <label for="itemTitle" class="block text-sm font-medium text-gray-700">Item Title</label>
+                    <input type="text" id="itemTitle" placeholder="e.g., Macroeconomics by Mankiw" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label for="course" class="block text-sm font-medium text-gray-700">Course / Subject</label>
+                    <input type="text" id="course" placeholder="e.g., B.Com (Hons) / Economics" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label for="price" class="block text-sm font-medium text-gray-700">Price (₹)</label>
+                    <input type="number" id="price" placeholder="e.g., 350" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                <div>
+                    <label for="contact" class="block text-sm font-medium text-gray-700">Your Contact (Email or Phone)</label>
+                    <input type="text" id="contact" placeholder="So buyers can reach you" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500" required>
+                </div>
+                 <div>
+                    <label for="imageUpload" class="block text-sm font-medium text-gray-700">Upload Photo</label>
+                    <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                        <div class="space-y-1 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <div class="flex text-sm text-gray-600">
+                                <label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+                                    <span>Upload a file</span>
+                                    <input id="file-upload" name="file-upload" type="file" class="sr-only">
+                                </label>
+                                <p class="pl-1">or drag and drop</p>
+                            </div>
+                            <p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8">
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 px-4 border border-transparent rounded-md shadow-sm text-base font-medium hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Submit Listing</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // --- Mock Data for Listings ---
+        const listings = [
+            { title: 'Indian Economy by Ramesh Singh', course: 'B.A. Pol Science (Hons)', price: 450, image: 'https://placehold.co/400x400/3b82f6/ffffff?text=Book' },
+            { title: 'Organic Chemistry by Morrison Boyd', course: 'B.Sc. Chemistry (Hons)', price: 600, image: 'https://placehold.co/400x400/10b981/ffffff?text=Book' },
+            { title: 'Introduction to Algorithms by CLRS', course: 'B.Sc. Computer Sci (Hons)', price: 750, image: 'https://placehold.co/400x400/8b5cf6/ffffff?text=Book' },
+            { title: 'Handwritten Notes for History', course: 'B.A. History (Hons)', price: 200, image: 'https://placehold.co/400x400/f97316/ffffff?text=Notes' },
+            { title: 'Corporate Accounting Textbook', course: 'B.Com (Hons)', price: 300, image: 'https://placehold.co/400x400/ef4444/ffffff?text=Book' },
+            { title: 'Political Theory Concepts', course: 'B.A. Pol Science (Hons)', price: 250, image: 'https://placehold.co/400x400/3b82f6/ffffff?text=Book' },
+            { title: 'Calculus by Thomas Finney', course: 'B.Sc. Mathematics (Hons)', price: 550, image: 'https://placehold.co/400x400/10b981/ffffff?text=Book' },
+            { title: 'Sociology Class Notes (Semester 3)', course: 'B.A. Sociology (Hons)', price: 150, image: 'https://placehold.co/400x400/f97316/ffffff?text=Notes' },
+        ];
+
+        const listingsGrid = document.getElementById('listingsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const noResults = document.getElementById('noResults');
+
+        // --- Function to Render Listings ---
+        function renderListings(items) {
+            listingsGrid.innerHTML = ''; // Clear existing listings
+            if (items.length === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow-md overflow-hidden transform hover:-translate-y-1 transition-all duration-300';
+                card.innerHTML = `
+                    <img src="${item.image}" alt="${item.title}" class="w-full h-48 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/400x400/e2e8f0/64748b?text=Image+Not+Found';">
+                    <div class="p-4">
+                        <h4 class="text-lg font-semibold truncate" title="${item.title}">${item.title}</h4>
+                        <p class="text-sm text-gray-500 mb-2">${item.course}</p>
+                        <div class="flex justify-between items-center">
+                            <p class="text-xl font-bold text-blue-600">₹${item.price}</p>
+                            <a href="#" class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold hover:bg-blue-200">View</a>
+                        </div>
+                    </div>
+                `;
+                listingsGrid.appendChild(card);
+            });
+        }
+
+        // --- Search Functionality ---
+        searchInput.addEventListener('keyup', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredListings = listings.filter(item => 
+                item.title.toLowerCase().includes(searchTerm) || 
+                item.course.toLowerCase().includes(searchTerm)
+            );
+            renderListings(filteredListings);
+        });
+
+        // --- Modal Control ---
+        const sellButton = document.getElementById('sellButton');
+        const sellButtonHero = document.getElementById('sellButtonHero');
+        const closeModal = document.getElementById('closeModal');
+        const sellModal = document.getElementById('sellModal');
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const sellForm = document.getElementById('sellForm');
+
+        const openModal = () => {
+            sellModal.classList.add('active');
+            modalBackdrop.classList.add('active');
+        };
+
+        const closeTheModal = () => {
+            sellModal.classList.remove('active');
+            modalBackdrop.classList.remove('active');
+        };
+
+        sellButton.addEventListener('click', openModal);
+        sellButtonHero.addEventListener('click', openModal);
+        closeModal.addEventListener('click', closeTheModal);
+        modalBackdrop.addEventListener('click', closeTheModal);
+
+        sellForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // In a real app, you would handle form submission here.
+            // For this demo, we'll just add the new item to our mock data.
+            const newListing = {
+                title: document.getElementById('itemTitle').value,
+                course: document.getElementById('course').value,
+                price: document.getElementById('price').value,
+                image: 'https://placehold.co/400x400/d946ef/ffffff?text=New!'
+            };
+            listings.unshift(newListing); // Add to the beginning of the array
+            renderListings(listings);
+            sellForm.reset();
+            closeTheModal();
+        });
+
+        // --- Initial Render ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderListings(listings);
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
